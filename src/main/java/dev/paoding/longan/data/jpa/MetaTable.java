@@ -45,11 +45,11 @@ public class MetaTable<T> {
         init(clazz);
     }
 
-    public void setDatabaseType(String databaseType){
+    public void setDatabaseType(String databaseType) {
         this.databaseType = databaseType;
     }
 
-    public String getDatabase(){
+    public String getDatabase() {
         return this.database;
     }
 //    public void addOneToMany(String joinField,Class master,Class slaver){
@@ -195,11 +195,14 @@ public class MetaTable<T> {
             fieldTypeMap.put(fieldName, field.getType());
 
             if (field.getType().isAnnotationPresent(Entity.class)) {
-                metaColumn.setName(fieldName + "_id");
-                try {
-                    metaColumn.setType(field.getType().getDeclaredField("id").getType());
-                } catch (NoSuchFieldException e) {
-                    throw new RuntimeException(e);
+                Entity entity = field.getType().getAnnotation(Entity.class);
+                if (!entity.virtual()) {
+                    metaColumn.setName(fieldName + "_id");
+                    try {
+                        metaColumn.setType(field.getType().getDeclaredField("id").getType());
+                    } catch (NoSuchFieldException e) {
+                        throw new RuntimeException(e);
+                    }
                 }
             }
             if (metaColumn.isUnique()) {
@@ -404,7 +407,7 @@ public class MetaTable<T> {
             }
 
             if (database.equals(Database.POSTGRESQL)) {
-                sb.append(" ON CONFLICT ("+primaryKey.getName()+") DO UPDATE ");
+                sb.append(" ON CONFLICT (" + primaryKey.getName() + ") DO UPDATE ");
                 sb.append(" SET ");
 
                 List<String> parts = new ArrayList<>();
@@ -414,11 +417,11 @@ public class MetaTable<T> {
                 String result = Joiner.on(", ").join(parts);
                 sb.append(result);
                 sb.append(";");
-            }else if(database.equals(Database.MYSQL)){
+            } else if (database.equals(Database.MYSQL)) {
                 sb.append(" ON DUPLICATE KEY UPDATE ");
                 List<String> parts = new ArrayList<>();
                 for (MetaColumn metaColumn : metaColumnList) {
-                    parts.add(metaColumn.getName() + " = VALUES(" + metaColumn.getName() +")");
+                    parts.add(metaColumn.getName() + " = VALUES(" + metaColumn.getName() + ")");
                 }
                 String result = Joiner.on(", ").join(parts);
                 sb.append(result);
