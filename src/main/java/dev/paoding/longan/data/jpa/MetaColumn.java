@@ -243,7 +243,12 @@ public class MetaColumn {
                 sb.append(" NVARCHAR(" + length + ")");
             }
         } else {
-            throw new RuntimeException("not support" + getType());
+            throw new RuntimeException(String.format(
+                    "Unsupported field type '%s' for field '%s' in class '%s'",
+                    field.getType().getName(),
+                    field.getName(),
+                    field.getDeclaringClass().getName()
+            ));
         }
 
         if (isPrimaryKey()) {
@@ -324,7 +329,12 @@ public class MetaColumn {
                 sb.append(" SMALLINT[]");
             }
         } else {
-            throw new RuntimeException("not support" + getType());
+            throw new RuntimeException(String.format(
+                    "Unsupported field type '%s' for field '%s' in class '%s'",
+                    field.getType().getName(),
+                    field.getName(),
+                    field.getDeclaringClass().getName()
+            ));
         }
 
         if (isPrimaryKey()) {
