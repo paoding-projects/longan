@@ -196,7 +196,11 @@ public class MetaTable<T> {
 
             if (field.getType().isAnnotationPresent(Entity.class)) {
                 metaColumn.setName(fieldName + "_id");
-                metaColumn.setType(Long.class);
+                try {
+                    metaColumn.setType(field.getType().getDeclaredField("id").getType());
+                } catch (NoSuchFieldException e) {
+                    throw new RuntimeException(e);
+                }
             }
             if (metaColumn.isUnique()) {
                 MetaIndex metaIndex = new MetaIndex();
